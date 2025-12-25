@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supervisor Dashboard - PT. Sentul City</title>
+    <link href="https://cdn.tailwindcss.com" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        :root {
+            --primary: #0ea5e9;
+            --accent: #10b981;
+            --danger: #ef4444;
+            --bg: #0b0f14;
+            --surface: #111827;
+            --muted: #6b7280;
+            --text: #f3f4f6;
+        }
+
+        .login-logo {
+  width: 140px;          /* Ukuran logo utama */
+  max-width: 60%;        /* Jangan lebih besar dari kontainer */
+  height: auto;          /* Proporsional */
+  object-fit: contain;
+  margin-bottom: 16px;
+  filter: drop-shadow(0 0 8px #0ea5e955);
+}
+
+.headline{
+  display:flex; align-items:center; gap:10px;
+}
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+/* # Sidebar navigasi */
+.sidebar{
+  width:280px;
+  background: linear-gradient(180deg, #0b1120, #0f172a 60%, #0b1120);
+  border-right:1px solid rgba(255,255,255,0.06);
+  padding:16px;
+  position:sticky;
+  top:0;
+  height:100dvh;
+}
+
+/* # Bagian logo / brand di sidebar */
+.brand{
+  display:flex;align-items:center;gap:12px;
+  margin-bottom:12px;
+}
+.brand .dot{
+  width:12px;height:12px;border-radius:50%;
+  background: radial-gradient(circle at 30% 30%, #22d3ee, #0ea5e9 70%);
+  box-shadow:0 0 30px #22d3ee44, inset 0 0 18px #22d3ee55;
+}
+.brand h1{font-size:16px;margin:0;color:#cbd5e1}
+.brand h1 .sub{display:block;font-weight:600;color:#e2e8f0}
+
+/* # Teks deskriptif di bawah brand */
+.subtle{
+  font-size:12px;color:var(--muted);
+  border-bottom:1px dashed rgba(255,255,255,0.06);
+  padding-bottom:8px;margin-bottom:8px;
+}
+
+/* # Kolom pencarian di sidebar */
+.search{
+  margin:12px 0 16px 0; position:relative;
+}
+.search input{
+  width:100%; padding:10px 36px 10px 12px; border-radius:10px;
+  background:#0b1220; border:1px solid rgba(255,255,255,0.06); color:var(--text);
+  outline:none;
+}
+.kbd{
+  position:absolute; right:8px; top:50%; transform:translateY(-50%);
+  font-size:11px; color:var(--muted); border:1px solid rgba(255,255,255,0.06);
+  padding:2px 6px;border-radius:6px; background:#0a0f1a;
+}
+
+/* # Navigasi tombol menu sidebar */
+.nav{
+  display:flex; flex-direction:column; gap:6px;
+  margin-bottom:18px;
+}
+.nav button{
+  text-align:left; background:transparent; border:0; color:#cbd5e1;
+  padding:10px 12px;border-radius:10px; transition:0.15s background;
+  display:flex; align-items:center; gap:10px; font-size:14px;
+}
+.nav button:hover{background:rgba(255,255,255,0.06)}
+.nav button.active{background:rgba(14,165,233,0.15); color:#e6faff; border:1px solid rgba(14,165,233,0.5)}
+
+/* # Catatan kecil (tip) di sidebar */
+.tip{
+  font-size:12px; color:#93c5fd; background:#0b1220; border:1px dashed rgba(59,130,246,0.4);
+  padding:10px;border-radius:10px;
+}
+
+        .nav {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-bottom: 24px;
+        }
+
+        .nav button {
+            text-align: left;
+            background: transparent;
+            border: 0;
+            color: #9ca3af;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .nav button:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav button.active {
+            background: rgba(14, 165, 233, 0.15);
+            color: #06b6d4;
+            border: 1px solid rgba(14, 165, 233, 0.5);
+            padding: 8px 11px;
+        }
+
+        .main {
+            flex: 1;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 24px;
+            background: linear-gradient(180deg, #0b1220, #0b1220cc 60%, transparent);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            padding: 14px 16px;
+        }
+
+        .headline h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #e5e7eb;
+            margin: 0;
+        }
+
+        .headline p {
+            font-size: 14px;
+            color: #6b7280;
+            margin: 0;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: #0b1220;
+            color: #e2e8f0;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn:hover {
+            background: #1f2937;
+        }
+
+        .btn.primary {
+            background: linear-gradient(180deg, #0284c7, #0369a1);
+            border-color: #0284c7;
+            color: white;
+        }
+
+        .btn.success {
+            background: linear-gradient(180deg, #059669, #047857);
+            border-color: #10b981;
+            color: white;
+        }
+
+        .btn.danger {
+            background: linear-gradient(180deg, #b91c1c, #7f1d1d);
+            border-color: #ef4444;
+            color: white;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 16px;
+        }
+
+        .card {
+            grid-column: span 12;
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: linear-gradient(180deg, #0b1220, #0b1220aa 60%, #0b1220);
+        }
+
+        .card.half {
+            grid-column: span 6;
+        }
+
+        .card h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #f3f4f6;
+            margin: 0 0 8px 0;
+        }
+
+        .card p {
+            font-size: 14px;
+            color: #6b7280;
+            margin: 0;
+        }
+
+        .stat-card {
+            border-radius: 8px;
+            padding: 16px;
+            border: 1px solid rgba(14, 165, 233, 0.2);
+            background: linear-gradient(180deg, #0d1420, #0a0f18);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #06b6d4;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #9ca3af;
+            margin-top: 4px;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 100%;
+        }
+
+        thead th {
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            color: #7dd3fc;
+            padding: 8px;
+            position: sticky;
+            top: 0;
+            background: #0b1220;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            letter-spacing: 0.02em;
+        }
+
+        tbody td {
+            padding: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 14px;
+            color: #9ca3af;
+        }
+
+        tbody tr:hover td {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 9999px;
+            font-size: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .status-qualified {
+            background: rgba(16, 185, 129, 0.2);
+            color: #4ade80;
+            border-color: rgba(16, 185, 129, 0.5);
+        }
+
+        .status-review {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+            border-color: rgba(245, 158, 11, 0.5);
+        }
+
+        .status-pending {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+            border-color: rgba(239, 68, 68, 0.5);
+        }
+
+        .form-grid {
+            display: grid;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .form-grid.cols-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .form-grid.cols-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        label {
+            font-size: 12px;
+            color: #9ca3af;
+            font-weight: 500;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: 8px;
+            outline: none;
+            background: #0b1220;
+            color: #e5e7eb;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 14px;
+        }
+
+        input:focus, select:focus {
+            background: #1f2937;
+            border-color: rgba(14, 165, 233, 0.5);
+        }
+
+        .sidebar-info {
+            padding: 12px;
+            font-size: 12px;
+            color: #93c5fd;
+            border: 1px dashed rgba(59, 130, 246, 0.4);
+            border-radius: 8px;
+            line-height: 1.6;
+        }
+
+        .sidebar-info strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .inline-flex {
+            display: inline-flex;
+        }
+
+        @media (max-width: 768px) {
+            .app {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                position: relative;
+                height: auto;
+            }
+
+            .card.half {
+                grid-column: span 12;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- Sidebar -->
+            <aside class="sidebar" aria-label="Navigasi">
+      <!-- # Bagian Branding -->
+      <div class="brand">
+        <h1>SPK - CSR<br><span class="sub">Penerimaan Peserta Magang Mahasiswa</span></h1>
+      </div>
+
+      <!-- # Subjudul Sidebar -->
+      <div class="subtle">• Sistem Internal</div>
+
+      <!-- # Fitur Pencarian Mahasiswa -->
+      <div class="search" role="search">
+        <input id="globalSearch" type="search" placeholder="Cari mahasiswa…" aria-label="Cari mahasiswa" />
+        <div class="kbd">/</div>
+      </div>
+
+      <!-- # Menu Navigasi Utama -->
+    <nav class="nav" id="nav">
+    <button data-target="ranking" data-tab="ranking" class="nav-item active" aria-current="page">Peringkat</button>
+    <button  data-tab="reports" class="nav-item">Laporan</button>
+    </nav>
+
+
+      <!-- # Pesan dan Tip -->
+      <div class="tip">
+        Sistem ini merupakan sistem internal. Akses dan penggunaan hanya diperbolehkan bagi pihak yang berwenang.
+      </div>
+    </aside>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Header -->
+<header class="header">
+    <div class="headline">
+        <img src="../../assets/sentulcity2.png" alt="Logo SPK Magang" class="login-logo"> 
+        <div>
+        <h2>Supervisor Dashboard</h2>
+        <p>Membangun Perubahan Masa Depan Lewat Aksi CSR — PT Sentul City</p>
+        </div>
+    </div>
+    <div class="actions" style="display: flex; gap: 8px;">
+        <button class="btn success" onclick="exportToCSV()">
+            CSV
+        </button>
+        <button class="btn primary" onclick="exportToPDF()">
+            PDF
+        </button>
+        <button class="btn danger" onclick="logout()">
+            Logout
+        </button>
+    </div>
+</header>
+
+            
+            <!-- Ranking Section -->
+            <section id="ranking">
+            <div id="ranking" class="cards">
+                <!-- Stats Cards -->
+                <div class="card half">
+                    <div class="stat-card">
+                        <div class="stat-value" id="total-candidates">0</div>
+                        <div class="stat-label">Total Kandidat</div>
+                    </div>
+                </div>
+                <div class="card half">
+                    <div class="stat-card">
+                        <div class="stat-value" id="total-criteria">7</div>
+                        <div class="stat-label">Total Kriteria</div>
+                    </div>
+                </div>
+
+                <!-- Ranking Table -->
+                <div class="card">
+                    <h3>Peringkat Mahasiswa (Hasil SAW)</h3>
+                    <p>Urutan berdasarkan skor akhir (semakin tinggi semakin baik)</p>
+                    <div class="table-wrap">
+                        <table id="ranking-table">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Nama Mahasiswa</th>
+                                    <th>NIM</th>
+                                    <th>Skor Akhir</th>
+                                    <th>Prodi</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ranking-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Chart -->
+                <div class="card half" >
+                    <h3>Top 10 Kandidat</h3>
+                    <canvas id="barChart" style="max-height: 300px;"></canvas>
+                </div>
+
+                <!-- Criteria Summary -->
+                <div class="card half">
+                    <h3>Bobot Kriteria</h3>
+                    <canvas id="pieChart" style="max-height: 300px;"></canvas>
+                </div>
+            </div>
+            </section>
+
+            <!-- Reports Section -->
+<!-- Filters -->
+<div class="form-grid cols-4" style="margin-bottom: 20px; margin-top: 16px;">
+    <div>
+        <label>Skor Minimum</label>
+        <input type="number" id="min-score" min="0" max="1" step="0.01" value="0" placeholder="0.0 - 1.0">
+    </div>
+    <div>
+        <label>Top N Kandidat</label>
+        <input type="number" id="top-n" min="0" value="0" placeholder="0 = semua">
+    </div>
+    <div>
+        <label>Filter Prodi</label>
+        <select id="filter-prodi">
+            <option value="">Semua</option>
+            <option value="TI">TI</option>
+            <option value="SI">SI</option>
+            <option value="KA">KA</option>
+            <!-- Tambahkan prodi lain jika ada -->
+        </select>
+    </div>
+    <div style="display: flex; gap: 8px; align-items: flex-end;">
+        <button class="btn primary" style="width: 48%; cursor: pointer;" onclick="applyReportFilter()">
+            🔍 Terapkan
+        </button>
+        <button class="btn" style="width: 48%; cursor: pointer;" onclick="resetReportFilter()">
+            Reset
+        </button>
+    </div>
+</div>
+
+
+                    <!-- Report Stats -->
+                    <div class="grid-2" style="margin-bottom: 16px;">
+                        <div class="stat-card">
+                            <div class="stat-value" id="filtered-count">0</div>
+                            <div class="stat-label">Hasil Filter</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="avg-score">0</div>
+                            <div class="stat-label">Rata-rata Skor</div>
+                        </div>
+                    </div>
+
+                    <!-- Report Table -->
+                    <div class="table-wrap">
+                        <table id="report-table">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Nama</th>
+                                    <th>NIM</th>
+                                    <th>Skor</th>
+                                    <th>Prodi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="report-body">
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Export Buttons -->
+                    <div style="display: flex; gap: 8px; margin-top: 16px;">
+                        <button class="btn success" id="export-btn" style="flex: 1; cursor: pointer;" onclick="exportFilteredCSV()">
+                            ⬇️ Export CSV
+                        </button>
+                        <button class="btn primary" style="flex: 1; cursor: pointer;" onclick="exportFilteredPDF()">
+                            📄 Export PDF
+                        </button>
+                    </div>
+                </div>
+            </section>
+            </div>
+        </main>
+    </div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    if(!localStorage.getItem('auth_token')) window.location.href = '../login.html';
+    if(localStorage.getItem('auth_role') !== 'supervisor') window.location.href = '../unauthorized.html';
+    /* -----------------------------
+    DASHBOARD - SAW RANKING SYSTEM
+    -------------------------------- */
+
+    async function fetchJson(url) {
+        try {
+            const res = await fetch(url);
+            if (!res.ok) {
+                console.error("Gagal memuat:", url, "status:", res.status);
+                return [];
+            }
+            return await res.json();
+        } catch (err) {
+            console.error("Response bukan JSON:", err);
+            return [];
+        }
+    }
+
+    // Data Global
+    let studentsData = [];
+    let criteriaData = [];
+    let rankingData = [];
+    let filteredData = [];
+
+    // Load data dari backend API
+    async function loadDataFromServer() {
+        const API_BASE = "http://localhost:3000/api";
+
+        studentsData = await fetchJson(`${API_BASE}/students`);
+        criteriaData = await fetchJson(`${API_BASE}/criteria`);
+
+
+        // Konversi data backend ke struktur SAW
+        studentsData = studentsData.map(std => ({
+            name: std.name,
+            nim: std.nim,
+            prodi: std.prodi,
+            scores: [
+                std.ipk,
+                std.komitmen,
+                std.pengalaman_organisasi,
+                std.pengetahuan,
+                std.soft_skill,
+                std.jarak_domisili,
+                std.durasi_magang
+            ]
+        }));
+
+        rankingData = calculateSAW(studentsData, criteriaData);
+        filteredData = rankingData;
+    }
+
+    /* ----------------------------------
+    Algoritma SAW (perhitungan ranking)
+    ------------------------------------ */
+function calculateSAW(students, criteria) {
+    const totalWeight = criteria.reduce((sum, c) => sum + c.weight, 0);
+    const normalizedWeight = criteria.map(c => c.weight / totalWeight);
+
+    const minVals = criteria.map((_, i) => Math.min(...students.map(s => s.scores[i])));
+    const maxVals = criteria.map((_, i) => Math.max(...students.map(s => s.scores[i])));
+
+    const normalized = students.map(s => {
+        const scoresNorm = s.scores.map((v, i) => {
+            const c = criteria[i];
+            const min = minVals[i];
+            const max = maxVals[i];
+
+            if (max === min) return 0; // hindari pembagian 0
+
+            return c.type === "benefit"
+                ? (v - min) / (max - min)
+                : (max - v) / (max - min);
+        });
+
+        const totalScore = scoresNorm.reduce(
+            (sum, v, i) => sum + v * normalizedWeight[i],
+            0
+        );
+
+        return { ...s, normalizedScores: scoresNorm, totalScore: Number(totalScore.toFixed(4)) };
+    });
+
+    normalized.sort((a, b) => b.totalScore - a.totalScore);
+    return normalized.map((s, i) => ({ ...s, rank: i + 1 }));
+}
+
+
+    /* -----------------------
+    Render Dashboard Utama
+    ------------------------ */
+    function initDashboard() {
+        document.getElementById('total-candidates').textContent = rankingData.length || 0;
+        document.getElementById('total-criteria').textContent = criteriaData.length || 0;
+
+        if (rankingData.length === 0) {
+            document.getElementById('ranking-body').innerHTML =
+                `<tr><td colspan="6" style="text-align:center;color:#aaa;">Tidak ada data</td></tr>`;
+            return;
+        }
+
+        renderRankingTable(rankingData);
+        renderCharts();
+    }
+
+    /* -----------------------
+    Render Tabel Ranking
+    ------------------------ */
+function renderRankingTable(data) {
+    const tbody = document.getElementById("ranking-body");
+    tbody.innerHTML = "";
+
+    data.forEach(student => {
+        // gunakan totalScore sebagai normalizedScore karena sudah 0-1
+        const normalizedScore = student.totalScore;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td><span style="font-weight: 600; color: #06b6d4;">#${student.rank}</span></td>
+            <td>${student.name}</td>
+            <td style="color: #6b7280;">${student.nim || '-'}</td>
+            <td>${student.totalScore.toFixed(4)}</td>
+            <td>${student.prodi || '-'}</td>
+            <td>
+                <span class="pill ${
+                    normalizedScore >= 0.8 ? 'status-qualified' :
+                    normalizedScore >= 0.6 ? 'status-review' : 'status-pending'
+                }">
+                    ${normalizedScore >= 0.8 ? 'Qualified' :
+                      normalizedScore >= 0.6 ? 'Review' : 'Pending'}
+                </span>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+
+
+    /* -----------------------
+    Filter Berdasarkan Prodi
+    ------------------------ */
+    function filterByProdi() {
+        const prodi = document.getElementById("filter-prodi").value;
+        filteredData = prodi === "all" 
+            ? rankingData 
+            : rankingData.filter(item => item.prodi === prodi);
+        renderRankingTable(filteredData);
+    }
+
+    /* -----------------------
+    Export Excel
+    ------------------------ */
+    function exportExcel() {
+        let table = document.getElementById("ranking-table");
+        let wb = XLSX.utils.table_to_book(table, { sheet: "Ranking" });
+        XLSX.writeFile(wb, "Ranking_SAW.xlsx");
+    }
+
+    /* -----------------------
+    Render Chart
+    ------------------------ */
+function renderCharts() {
+    /* ---------- BAR CHART: Top 10 Kandidat ---------- */
+
+const barCtx = document.getElementById('barChart').getContext('2d');
+new Chart(barCtx, {
+    type: 'bar',
+    data: {
+        labels: rankingData.slice(0, 10).map(item => item.name.split(' ')[0]),
+        datasets: [{
+            label: 'Skor',
+            data: rankingData.slice(0, 10).map(item => item.totalScore), // langsung skor float
+            backgroundColor: '#0ea5e9',
+            borderRadius: 8,
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+            y: {
+                beginAtZero: true,      // tetap mulai dari 0
+                ticks: { color: '#6b7280' },
+                grid: { color: 'rgba(255,255,255,0.1)' }
+            },
+            x: {
+                ticks: { color: '#6b7280' },
+                grid: { color: 'rgba(255,255,255,0.1)' }
+            }
+        }
+    }
+});
+
+
+    /* ---------- PIE / DOUGHNUT CHART: Bobot Kriteria ---------- */
+    const pieCtx = document.getElementById('pieChart').getContext('2d');
+    const colors = [
+        '#0ea5e9', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899',
+        '#06b6d4', '#14b8a6', '#ef4444', '#22d3ee'
+    ];
+
+    new Chart(pieCtx, {
+        type: 'doughnut',
+        data: {
+            labels: criteriaData.map(c => c.name),
+            datasets: [{
+                data: criteriaData.map(c => c.weight),
+                backgroundColor: colors.slice(0, criteriaData.length),
+                borderColor: '#0b1220',
+                borderWidth: 2,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: { color: '#9ca3af' }
+                }
+            }
+        }
+    });
+}
+
+
+    /* -----------------------
+    Trigger Utama Sistem
+    ------------------------ */
+    window.addEventListener('load', async () => {
+        await loadDataFromServer();
+        initDashboard();
+    });
+
+    // Event listener tombol
+    document.getElementById("filter-prodi").addEventListener("change", filterByProdi);
+    document.getElementById("export-btn").addEventListener("click", exportExcel);
+
+// Navigation
+document.querySelectorAll('.nav-item').forEach(btn => {
+    btn.addEventListener('click', function() {
+        // Set active class
+        document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+
+        const target = this.getAttribute('data-target');
+
+        // Tampilkan/ sembunyikan section
+        document.querySelectorAll('section').forEach(sec => {
+            sec.classList.toggle('hidden', sec.id !== target);
+        });
+    });
+});
+
+
+/* ----------------------
+   REPORT FILTERING
+----------------------- */
+function applyReportFilter() {
+    const minScore = parseFloat(document.getElementById('min-score').value) || 0;
+    const topN = parseInt(document.getElementById('top-n').value) || 0;
+    const prodiFilter = document.getElementById('filter-prodi').value;
+
+    // Filter berdasarkan skor minimum
+    let result = rankingData.filter(item => item.totalScore >= minScore);
+
+    // Filter berdasarkan prodi jika ada
+    if (prodiFilter) {
+        result = result.filter(item => item.prodi === prodiFilter);
+    }
+
+    // Ambil top N jika ada
+    if (topN > 0) {
+        result = result.slice(0, topN);
+    }
+
+    filteredData = result;
+
+    // Update tabel & stats
+    updateReportTable();
+}
+
+
+function resetReportFilter() {
+    document.getElementById('min-score').value = 0;
+    document.getElementById('top-n').value = 0;
+    document.getElementById('filter-prodi').value = "";
+    filteredData = rankingData;
+    updateReportTable();
+}
+
+
+function updateReportTable() {
+    const tbody = document.getElementById('report-body');
+    tbody.innerHTML = filteredData.map(student => `
+        <tr>
+            <td>#${student.rank}</td>
+            <td>${student.name}</td>
+            <td style="color: #6b7280;">${student.nim || '-'}</td>
+            <td>${student.totalScore.toFixed(4)}</td>
+            <td>${student.prodi || '-'}</td>
+        </tr>
+    `).join('');
+
+    // Update stats
+    document.getElementById('filtered-count').textContent = filteredData.length;
+    const avgScore = filteredData.length > 0
+        ? (filteredData.reduce((sum, s) => sum + s.totalScore, 0) / filteredData.length).toFixed(4)
+        : '0.0000';
+    document.getElementById('avg-score').textContent = avgScore;
+}
+
+/* ----------------------
+   EXPORT FUNCTIONS
+----------------------- */
+function exportToCSV() {
+    let csv = 'Rank,Nama Mahasiswa,NIM,Skor Akhir,Prodi,Status\n';
+    rankingData.forEach(item => {
+        const status = item.normalizedScore >= 0.8 ? 'Qualified' :
+                       item.normalizedScore >= 0.6 ? 'Review' : 'Pending';
+        csv += `${item.rank},"${item.name}",${item.nim},${item.totalScore.toFixed(4)},${(item.normalizedScore * 100).toFixed(1)}%,${status}\n`;
+    });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    link.download = 'ranking-results.csv';
+    link.click();
+}
+
+function exportToPDF() {
+    let html = '<h1 style="text-align:center;">Laporan Peringkat Mahasiswa</h1>';
+    html += `<p style="text-align:center;">Generated: ${new Date().toLocaleString()}</p>`;
+    html += '<table style="width:100%; border-collapse: collapse;">';
+    html += '<tr style="background: #0b1220; color:#fff;"><th>Rank</th><th>Nama</th><th>NIM</th><th>Skor</th><th>Persentase</th><th>Status</th></tr>';
+    rankingData.forEach(item => {
+        const status = item.normalizedScore >= 0.8 ? 'Qualified' :
+                       item.normalizedScore >= 0.6 ? 'Review' : 'Pending';
+        html += `<tr><td>${item.rank}</td><td>${item.name}</td><td>${item.nim}</td><td>${item.totalScore.toFixed(4)}</td><td>${(item.normalizedScore * 100).toFixed(1)}%</td><td>${status}</td></tr>`;
+    });
+    html += '</table>';
+    const win = window.open();
+    win.document.write(html);
+    win.print();
+}
+
+function exportFilteredCSV() {
+    let csv = 'Rank,Nama Mahasiswa,NIM,Skor Akhir,Persentase\n';
+    filteredData.forEach(item => {
+        csv += `${item.rank},"${item.name}",${item.nim},${item.totalScore.toFixed(4)},${(item.normalizedScore * 100).toFixed(1)}%\n`;
+    });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    link.download = 'laporan-filtered.csv';
+    link.click();
+}
+
+function exportFilteredPDF() {
+    let html = '<h1 style="text-align:center;">Laporan Peringkat (Filtered)</h1>';
+    html += `<p style="text-align:center;">Generated: ${new Date().toLocaleString()}</p>`;
+    html += '<table style="width:100%; border-collapse: collapse;">';
+    html += '<tr style="background: #0b1220; color:#fff;"><th>Rank</th><th>Nama</th><th>NIM</th><th>Skor</th><th>Persentase</th></tr>';
+    filteredData.forEach(item => {
+        html += `<tr><td>${item.rank}</td><td>${item.name}</td><td>${item.nim}</td><td>${item.totalScore.toFixed(4)}</td><td>${(item.normalizedScore * 100).toFixed(1)}%</td></tr>`;
+    });
+    html += '</table>';
+    const win = window.open();
+    win.document.write(html);
+    win.print();
+}
+
+
+function logout() {
+    localStorage.removeItem('auth_token');
+
+    window.location.href = '../login.html';
+}
+
+
+</script>
+
+</body>
+</html>

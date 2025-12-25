@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Superadmin Dashboard</title>
+    <style>
+        :root {
+            --primary: #0ea5e9;
+            --accent: #10b981;
+            --danger: #ef4444;
+            --bg: #0b0f14;
+            --surface: #111827;
+            --muted: #6b7280;
+            --text: #f3f4f6;
+        }
+
+                .login-logo {
+  width: 140px;          /* Ukuran logo utama */
+  max-width: 60%;        /* Jangan lebih besar dari kontainer */
+  height: auto;          /* Proporsional */
+  object-fit: contain;
+  margin-bottom: 16px;
+  filter: drop-shadow(0 0 8px #0ea5e955);
+}
+
+.headline{
+  display:flex; align-items:center; gap:10px;
+}
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+/* # Sidebar navigasi */
+.sidebar{
+  width:280px;
+  background: linear-gradient(180deg, #0b1120, #0f172a 60%, #0b1120);
+  border-right:1px solid rgba(255,255,255,0.06);
+  padding:16px;
+  position:sticky;
+  top:0;
+  height:100dvh;
+}
+
+/* # Bagian logo / brand di sidebar */
+.brand{
+  display:flex;align-items:center;gap:12px;
+  margin-bottom:12px;
+}
+.brand .dot{
+  width:12px;height:12px;border-radius:50%;
+  background: radial-gradient(circle at 30% 30%, #22d3ee, #0ea5e9 70%);
+  box-shadow:0 0 30px #22d3ee44, inset 0 0 18px #22d3ee55;
+}
+.brand h1{font-size:16px;margin:0;color:#cbd5e1}
+.brand h1 .sub{display:block;font-weight:600;color:#e2e8f0}
+
+/* # Teks deskriptif di bawah brand */
+.subtle{
+  font-size:12px;color:var(--muted);
+  border-bottom:1px dashed rgba(255,255,255,0.06);
+  padding-bottom:8px;margin-bottom:8px;
+}
+
+/* # Kolom pencarian di sidebar */
+.search{
+  margin:12px 0 16px 0; position:relative;
+}
+.search input{
+  width:100%; padding:10px 36px 10px 12px; border-radius:10px;
+  background:#0b1220; border:1px solid rgba(255,255,255,0.06); color:var(--text);
+  outline:none;
+}
+.kbd{
+  position:absolute; right:8px; top:50%; transform:translateY(-50%);
+  font-size:11px; color:var(--muted); border:1px solid rgba(255,255,255,0.06);
+  padding:2px 6px;border-radius:6px; background:#0a0f1a;
+}
+
+/* # Navigasi tombol menu sidebar */
+.nav{
+  display:flex; flex-direction:column; gap:6px;
+  margin-bottom:18px;
+}
+.nav button{
+  text-align:left; background:transparent; border:0; color:#cbd5e1;
+  padding:10px 12px;border-radius:10px; transition:0.15s background;
+  display:flex; align-items:center; gap:10px; font-size:14px;
+}
+.nav button:hover{background:rgba(255,255,255,0.06)}
+.nav button.active{background:rgba(14,165,233,0.15); color:#e6faff; border:1px solid rgba(14,165,233,0.5)}
+
+/* # Catatan kecil (tip) di sidebar */
+.tip{
+  font-size:12px; color:#93c5fd; background:#0b1220; border:1px dashed rgba(59,130,246,0.4);
+  padding:10px;border-radius:10px;
+}
+
+        .nav {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-bottom: 24px;
+        }
+
+        .nav button {
+            text-align: left;
+            background: transparent;
+            border: 0;
+            color: #9ca3af;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .nav button:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav button.active {
+            background: rgba(14, 165, 233, 0.15);
+            color: #06b6d4;
+            border: 1px solid rgba(14, 165, 233, 0.5);
+            padding: 8px 11px;
+        }
+
+        .main {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 24px;
+            background: linear-gradient(180deg, #0b1220, #0b1220cc 60%, transparent);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            padding: 14px 16px;
+        }
+
+        .headline h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #e5e7eb;
+            margin: 0;
+        }
+
+        .headline p {
+            font-size: 14px;
+            color: #6b7280;
+            margin: 0;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: #0b1220;
+            color: #e2e8f0;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: #1f2937;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn.primary {
+            background: linear-gradient(180deg, #0284c7, #0369a1);
+            border-color: #0284c7;
+            color: white;
+        }
+
+        .btn.success {
+            background: linear-gradient(180deg, #059669, #047857);
+            border-color: #10b981;
+            color: white;
+        }
+
+        .btn.danger {
+            background: linear-gradient(180deg, #b91c1c, #7f1d1d);
+            border-color: #ef4444;
+            color: white;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 16px;
+        }
+
+        .card {
+            grid-column: span 12;
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: linear-gradient(180deg, #0b1220, #0b1220aa 60%, #0b1220);
+        }
+
+        .card h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #f3f4f6;
+            margin: 0 0 8px 0;
+        }
+
+        .stat-card {
+            border-radius: 8px;
+            padding: 16px;
+            border: 1px solid rgba(14, 165, 233, 0.2);
+            background: linear-gradient(180deg, #0d1420, #0a0f18);
+            display: inline-block;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #06b6d4;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #9ca3af;
+            margin-top: 4px;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 100%;
+        }
+
+        thead th {
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            color: #7dd3fc;
+            padding: 8px;
+            position: sticky;
+            top: 0;
+            background: #0b1220;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            letter-spacing: 0.02em;
+        }
+
+        tbody td {
+            padding: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 14px;
+            color: #9ca3af;
+        }
+
+        tbody tr:hover td {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 9999px;
+            font-size: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .form-grid {
+            display: grid;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .form-grid.cols-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        label {
+            font-size: 12px;
+            color: #9ca3af;
+            font-weight: 500;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: 8px;
+            outline: none;
+            background: #0b1220;
+            color: #e5e7eb;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        input:focus, select:focus {
+            background: #1f2937;
+            border-color: rgba(14, 165, 233, 0.5);
+        }
+
+        select[multiple] {
+            min-height: 100px;
+        }
+
+        .sidebar-info {
+            padding: 12px;
+            font-size: 12px;
+            color: #93c5fd;
+            border: 1px dashed rgba(59, 130, 246, 0.4);
+            border-radius: 8px;
+            line-height: 1.6;
+        }
+
+        .sidebar-info strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            border-radius: 8px;
+        }
+
+        .modal-content {
+            background: #1f2937;
+            border: 1px solid rgba(14, 165, 233, 0.3);
+            border-radius: 8px;
+            padding: 24px;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .modal-content h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #f3f4f6;
+            margin: 0 0 8px 0;
+        }
+
+        .modal-content p {
+            font-size: 14px;
+            color: #9ca3af;
+            margin: 0 0 16px 0;
+        }
+
+        .add-user-form {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            border: 1px solid rgba(14, 165, 233, 0.2);
+        }
+
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .flex-end {
+            display: flex;
+            gap: 8px;
+            align-items: flex-end;
+        }
+
+        .flex-end .btn {
+            flex: 1;
+        }
+
+        .status-active {
+            color: #4ade80;
+            border-color: rgba(16, 185, 129, 0.5) !important;
+        }
+
+        .status-inactive {
+            color: #9ca3af;
+            border-color: rgba(107, 114, 128, 0.5) !important;
+        }
+
+        .modal.hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .app {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                position: relative;
+                height: auto;
+            }
+
+            .card {
+                grid-column: span 12 !important;
+            }
+
+            .grid-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid.cols-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- Sidebar -->
+        <!-- Sidebar -->
+            <aside class="sidebar" aria-label="Navigasi">
+      <!-- # Bagian Branding -->
+      <div class="brand">
+        <h1>SPK - CSR<br><span class="sub">Penerimaan Peserta Magang Mahasiswa</span></h1>
+      </div>
+
+      <!-- # Subjudul Sidebar -->
+      <div class="subtle">• Sistem Internal</div>
+
+      <!-- # Menu Navigasi Utama -->
+      <nav class="nav" id="nav">
+        <button data-target="users" class="nav-item active" aria-current="page" data-tab="users">User Management</button>
+        <button data-target="activity" class="nav-item" data-tab="activity">Activity Logs</button>
+        <button data-target="backup" class="nav-item" data-tab="backup">Database Backup</button>
+      </nav>
+
+      <!-- # Pesan dan Tip -->
+      <div class="tip">
+        Sistem ini merupakan sistem internal. Akses dan penggunaan hanya diperbolehkan bagi pihak yang berwenang.
+      </div>
+    </aside>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Header -->
+<header class="header">
+    <div class="headline">
+        <img src="../assets/sentulcity2.png" alt="Logo SPK Magang" class="login-logo">
+        <div>
+        <h2>Superadmin Dashboard</h2>
+        <p>Membangun Perubahan Masa Depan Lewat Aksi CSR — PT Sentul City</p>
+        </div>
+    </div>
+    <div class="actions">
+        <button class="btn danger" onclick="logout()">Logout</button>
+    </div>
+</header>
+
+
+            <!-- User Management Section -->
+            <div id="users" class="cards">
+                <div class="card">
+                    <div class="flex-between">
+                        <h3>User Management & Access Control</h3>
+                        <button class="btn primary" onclick="toggleAddUserForm()">
+                            ➕ Add User
+                        </button>
+                    </div>
+
+                    <!-- Add User Form -->
+<div id="add-user-form" class="add-user-form hidden">
+    <div class="form-grid cols-2">
+        <div>
+            <label>Username</label>
+            <input type="text" id="new-user-name" placeholder="Username">
+        </div>
+        <div>
+            <label>Password</label>
+            <input type="password" id="new-user-password" placeholder="Password">
+        </div>
+        <div>
+            <label>Role</label>
+            <select id="new-user-role">
+                <option value="">-- Select Role --</option>
+                <option value="superadmin">Super Admin</option>
+                <option value="admin">Admin</option>
+                <option value="supervisor">Supervisor</option>
+            </select>
+        </div>
+        <div>
+            <label>Permissions (Ctrl+click for multiple)</label>
+            <select id="new-user-permissions" multiple>
+                <option value="read" selected>Read</option>
+                <option value="write" selected>Write</option>
+                <option value="delete">Delete</option>
+                <option value="manage_users">Manage Users</option>
+            </select>
+        </div>
+    </div>
+    <div style="display: flex; gap: 8px; margin-top: 12px;">
+        <button class="btn success" onclick="saveNewUser()">✓ Save</button>
+        <button class="btn" onclick="toggleAddUserForm()">✕ Cancel</button>
+    </div>
+</div>
+
+                    <!-- Users Table -->
+                    <div class="table-wrap">
+                        <table id="users-table">
+                            <thead>
+                                <tr>
+                                    <th>Username</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Last Login</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity Logs Section -->
+            <div id="activity" class="cards hidden">
+                <div class="card">
+                    <h3>Activity Monitoring & System Logs</h3>
+
+                    <!-- Filters -->
+                    <div class="form-grid cols-2" style="margin-bottom: 16px; margin-top: 16px;">
+                        <div>
+                            <label>Filter by Action</label>
+                            <select id="activity-action-filter" onchange="filterActivityLogs()">
+                                <option value="">All Actions</option>
+                                <option value="LOGIN">Login</option>
+                                <option value="LOGOUT">Logout</option>
+                                <option value="VIEW">View</option>
+                                <option value="UPDATE">Update</option>
+                                <option value="DELETE">Delete</option>
+                                <option value="EXPORT">Export</option>
+                                <option value="BACKUP">Backup</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Filter by Status</label>
+                            <select id="activity-status-filter" onchange="filterActivityLogs()">
+                                <option value="">All Status</option>
+                                <option value="success">Success</option>
+                                <option value="warning">Warning</option>
+                                <option value="error">Error</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Activity Table -->
+                    <div class="table-wrap">
+                        <table id="activity-table">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>User</th>
+                                    <th>Action</th>
+                                    <th>Resource</th>
+                                    <th>Status</th>
+                                    <th>Details</th>
+                                </tr>
+                            </thead>
+                            <tbody id="activity-body">
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div style="margin-top: 16px; font-size: 12px; color: #6b7280;">
+                        Showing <span id="filtered-logs-count">0</span> of <span id="total-logs-count">0</span> logs
+                    </div>
+                </div>
+            </div>
+
+            <!-- Database Backup Section -->
+            <div id="backup" class="cards hidden">
+                <div class="card">
+                    <h3>Database Backup & Restore</h3>
+
+                    <!-- Stats -->
+                    <div class="grid-3" style="margin-bottom: 24px; margin-top: 16px;">
+                        <div class="stat-card">
+                            <div class="stat-value" id="total-backups">4</div>
+                            <div class="stat-label">Total Backups</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="total-backup-size">10.0 GB</div>
+                            <div class="stat-label">Total Size</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="successful-backups">4</div>
+                            <div class="stat-label">Successful</div>
+                        </div>
+                    </div>
+
+                    <!-- Create Backup -->
+                    <div class="add-user-form">
+                        <h4 style="font-size: 14px; font-weight: 600; color: #f3f4f6; margin: 0 0 12px 0;">Create New Backup</h4>
+                        <div class="flex-end" style="gap: 12px;">
+                            <div style="flex: 1;">
+                                <label>Backup Type</label>
+                                <select id="backup-type">
+                                    <option value="full">Full Backup</option>
+                                    <option value="partial">Partial Backup</option>
+                                </select>
+                            </div>
+                            <button class="btn primary" id="create-backup-btn" onclick="createBackup()">
+                                ➕ Create Backup
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Backups Table -->
+                    <div class="table-wrap">
+                        <table id="backups-table">
+                            <thead>
+                                <tr>
+                                    <th>Backup File</th>
+                                    <th>Type</th>
+                                    <th>Size</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="backups-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Restore Modal -->
+            <div id="restore-modal" class="modal hidden">
+                <div class="modal-content">
+                    <h3>Restore Backup</h3>
+                    <p>Are you sure? This will restore the database to the state when this backup was created. The system will restart automatically.</p>
+                    <div style="display: flex; gap: 8px;">
+                        <button class="btn danger" style="flex: 1;" onclick="confirmRestore()">Confirm Restore</button>
+                        <button class="btn" style="flex: 1;" onclick="closeRestoreModal()">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+<script>
+const token = localStorage.getItem('auth_token');
+if(!token || localStorage.getItem('auth_role') !== 'superadmin') {
+    alert("Access denied");
+    window.location.href = '../login.html';
+}
+
+let usersData = [];
+let logsData = [];
+let restoreId = null;
+
+// ======================
+// Fetch helper
+// ======================
+async function fetchData(url, options={}) {
+    options.headers = { ...options.headers, 'Authorization': 'Bearer ' + token };
+    const res = await fetch(url, options);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || 'Failed to fetch');
+    return data;
+}
+
+// ======================
+// Init Dashboard
+// ======================
+async function initDashboard() {
+    try {
+        [usersData, logsData] = await Promise.all([
+            fetchData('http://localhost:3000/api/admin/users'),
+            fetchData('http://localhost:3000/api/admin/logs'),
+            fetchData('http://localhost:3000/api/backups')
+        ]);
+
+        renderUsers();
+        renderActivityLogs();
+        renderBackups();
+    } catch(err) {
+        console.error("Gagal memuat dashboard:", err);
+        alert("Gagal memuat dashboard: " + err.message);
+    }
+}
+
+window.addEventListener('load', initDashboard);
+
+// ======================
+// Sidebar Navigation
+// ======================
+document.querySelectorAll('.nav-item').forEach(btn => {
+    btn.addEventListener('click', function(){
+        document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+
+        const tab = this.dataset.tab;
+        ['users','activity','backup'].forEach(id => {
+            document.getElementById(id).classList.toggle('hidden', tab !== id);
+        });
+    });
+});
+
+// ======================
+// Users Management
+// ======================
+function renderUsers() {
+    const tbody = document.getElementById('users-body');
+    tbody.innerHTML = usersData.map(user => `
+        <tr>
+            <td>${user.username}</td>
+            <td>${user.role}</td>
+            <td><span class="pill ${user.status === 'active' ? 'status-active' : 'status-inactive'}">${user.status}</span></td>
+            <td>${user.last_login || '-'}</td>
+            <td style="display:flex; gap:4px;">
+                <button class="btn success" onclick="toggleUserStatus(${user.id})">
+                    ${user.status === 'active' ? 'Deactivate' : 'Activate'}
+                </button>
+                <button class="btn danger" onclick="deleteUser(${user.id})">Delete</button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+
+function toggleAddUserForm() {
+    document.getElementById('add-user-form').classList.toggle('hidden');
+}
+
+async function saveNewUser() {
+    const username = document.getElementById('new-user-name').value.trim();
+    const password = document.getElementById('new-user-password').value;
+    const role = document.getElementById('new-user-role').value;
+
+    if (!username || !password || !role) {
+        alert('Username, password & role wajib diisi!');
+        return;
+    }
+
+    try {
+        const res = await fetch('http://localhost:3000/api/admin/create', {
+            method: 'POST',
+            headers: { 
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + localStorage.getItem('auth_token')
+            },
+            body: JSON.stringify({ username, password, role })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Gagal menambah user');
+
+        alert('User berhasil ditambahkan!');
+        toggleAddUserForm();
+        await initDashboard();
+    } catch(err){
+        console.error(err);
+        alert('Gagal menambah user: ' + err.message);
+    }
+}
+
+
+async function toggleUserStatus(id) {
+    try {
+        const res = await fetchData(`http://localhost:3000/api/admin/users/${id}/toggle-status`, { method: 'PATCH' });
+        // Update status di usersData
+        const user = usersData.find(u => u.id === id);
+        if(user) user.status = res.status;
+        renderUsers();
+    } catch(err) { alert(err.message); }
+}
+
+
+
+
+async function deleteUser(id) {
+    if(!confirm('Hapus user ini?')) return;
+    try {
+        await fetchData(`http://localhost:3000/api/admin/users/${id}`, { method: 'DELETE' });
+        await initDashboard();
+    } catch(err){ alert(err.message); }
+}
+
+// ======================
+// Activity Logs
+// ======================
+function renderActivityLogs(filterAction='', filterStatus='') {
+    let filtered = logsData;
+    if(filterAction) filtered = filtered.filter(l => l.action === filterAction);
+    if(filterStatus) filtered = filtered.filter(l => l.status === filterStatus);
+
+    document.getElementById('activity-body').innerHTML = filtered.map(log => `
+        <tr>
+            <td>${log.timestamp}</td>
+            <td>${log.user}</td>
+            <td>${log.action}</td>
+            <td>${log.resource}</td>
+            <td>${log.status}</td>
+            <td>${log.details}</td>
+        </tr>
+    `).join('');
+
+    document.getElementById('filtered-logs-count').textContent = filtered.length;
+    document.getElementById('total-logs-count').textContent = logsData.length;
+}
+
+function filterActivityLogs(){
+    const action = document.getElementById('activity-action-filter').value;
+    const status = document.getElementById('activity-status-filter').value;
+    renderActivityLogs(action,status);
+}
+
+// ======================
+// Backups Management
+// ======================
+
+    const API_BASE = "http://localhost:3000/api";  // atau sesuai backend-mu
+
+function authHeader() {
+    const token = localStorage.getItem("auth_token"); // ← PERBAIKAN
+    return { "Authorization": `Bearer ${token}` };
+}
+
+
+let backupsData = [];
+
+async function loadBackups(){
+    try {
+        backupsData = await fetchData(`${API_BASE}/backups`);
+        renderBackups();
+    } catch(err){
+        console.error("Backup Load Error:", err);
+    }
+}
+
+
+
+function renderBackups() {
+    const tbody = document.getElementById('backups-body');
+    tbody.innerHTML = backupsData.map(b => `
+        <tr>
+            <td>${b.name}</td>
+            <td>${b.type}</td>
+            <td>${b.size}</td>
+            <td>${b.date}</td>
+            <td>${b.status}</td>
+            <td>
+                <button class="btn success" onclick="downloadBackup('${b.id}')">Download</button>
+                <button class="btn danger" onclick="deleteBackup('${b.id}')">Delete</button>
+                <button class="btn primary" onclick="openRestoreModal('${b.id}')">Restore</button>
+            </td>
+        </tr>
+    `).join('');
+
+    document.getElementById('total-backups').textContent = backupsData.length;
+    document.getElementById('successful-backups').textContent = backupsData.filter(b=>b.status==='success').length;
+    document.getElementById('total-backup-size').textContent = backupsData.reduce((sum,b)=> sum + parseFloat(b.size),0).toFixed(1) + ' GB';
+}
+
+async function createBackup() {
+    try {
+        const type = document.getElementById("backup-type").value;
+
+        const data = await fetchData(`${API_BASE}/backups`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ type })
+        });
+
+        console.log("Backup created:", data);
+        loadBackups();
+
+    } catch (err) {
+        console.error("Create Backup Error:", err);
+        alert("Gagal membuat backup");
+    }
+}
+
+
+async function deleteBackup(id){
+    if(!confirm("Yakin ingin menghapus backup ini?")) return;
+
+    try {
+        await fetchData(`${API_BASE}/backups/${id}`, { method: "DELETE" });
+
+        backupsData = backupsData.filter(b => b.id !== id);
+
+    } catch(err){
+        console.error("Delete Backup Error:", err);
+        alert("Gagal menghapus backup!");
+    }
+}
+
+
+
+async function downloadBackup(id) {
+    try {
+        const res = await fetch(`${API_BASE}/backups/${id}/download`, {
+            headers: {
+                "Authorization": "Bearer " + localStorage.getItem("auth_token")
+            }
+        });
+
+        if (!res.ok) throw new Error("Gagal download");
+
+        const blob = await res.blob();
+        const url = window.URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `backup_${id}.sql`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.URL.revokeObjectURL(url);
+
+    } catch (err) {
+        console.error(err);
+        alert("Gagal download backup");
+    }
+}
+
+
+
+
+// ======================
+// Restore Modal
+// ======================
+function openRestoreModal(id){
+    restoreId = id;
+    document.getElementById('restore-modal').classList.remove('hidden');
+}
+
+function closeRestoreModal(){
+    restoreId = null;
+    document.getElementById('restore-modal').classList.add('hidden');
+}
+
+async function confirmRestore(){
+    if(!restoreId) return;
+
+    try {
+        await fetchData(`${API_BASE}/backups/${restoreId}/restore`, {
+            method: "POST"
+        });
+
+        alert("Restore berhasil dijalankan!");
+        closeRestoreModal();
+
+    } catch(err){
+        console.error("Restore Error:", err);
+        alert("Gagal melakukan restore!");
+    }
+}
+
+function logout() {
+    localStorage.removeItem('auth_token');
+    localStorage.removeItem('auth_role');
+    window.location.href = '../login.html'; // arahkan ke halaman login
+}
+
+
+</script>
+
+</body>
+</html>

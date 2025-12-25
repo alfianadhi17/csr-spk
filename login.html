@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login HRIS - SPK Magang</title>
+  <!-- Pastikan path CSS benar -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="login-page">
+    <div class="login-container">
+      
+      <!-- Kolom kiri: logo dan judul -->
+      <div class="login-visual">
+        <img src="assets/sentulcity.png" alt="Logo SPK Magang" class="login-logo">
+        <h1>CSR PT. Sentul City</h1>
+        <p class="muted">Membangun Perubahan Masa Depan Lewat Aksi CSR</p>
+      </div>
+
+      <!-- Kolom kanan: form -->
+      <div class="login-card">
+        <h2>Login HRIS</h2>
+        <p class="muted">Silahkan masuk</p>
+        <form id="loginForm" class="form-grid">
+          <div>
+            <label for="username">Username</label>
+            <input type="text" id="username" placeholder="Masukkan username" required>
+          </div>
+          <div>
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="Masukkan password" required>
+          </div>
+          <button type="submit" class="btn primary" style="width:100%">Masuk</button>
+          <div id="errorMsg" class="muted" style="color:var(--danger);margin-top:8px;"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+<script>
+if(localStorage.getItem('auth_token')) {
+  // Cek role dan arahkan ke dashboard masing-masing
+  const role = localStorage.getItem('auth_role');
+  if(role === 'admin') window.location.href = 'index.html';
+  else if(role === 'supervisor') window.location.href = 'supervisor/index.html';
+  else if(role === 'superadmin') window.location.href = 'superadmin/index.html';
+}
+
+document.getElementById('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value;
+  const err = document.getElementById('errorMsg');
+
+  try {
+    const res = await fetch('http://localhost:3000/api/admin/login', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ username, password })
+    });
+
+    let data;
+    try { data = await res.json(); } catch { data = { message: 'Server error' }; }
+
+    if (res.ok && data.success) {
+      // Simpan token & role
+      localStorage.setItem('auth_token', data.token);
+      localStorage.setItem('auth_role', data.role);
+
+      // Arahkan sesuai role
+      if(data.role === 'admin') window.location.href = 'index.html';
+      else if(data.role === 'supervisor') window.location.href = 'supervisor/index.html';
+      else if(data.role === 'superadmin') window.location.href = 'superadmin/index.html';
+      else err.textContent = 'Role tidak dikenali';
+    } else {
+      err.textContent = data.message || 'Login gagal';
+    }
+
+  } catch(error){
+    console.error(error);
+    err.textContent = 'Koneksi gagal';
+  }
+});
+
+</script>
+
+</body>
+</html>

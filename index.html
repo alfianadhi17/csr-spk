@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <!-- # Bagian Head: Pengaturan dasar halaman -->
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <title>SPK Magang CSR - SAW</title>
+
+  <!-- # Menghubungkan file CSS eksternal -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <!-- # Pembungkus utama aplikasi -->
+  <div class="app">
+
+    <!-- # Sidebar Navigasi -->
+    <aside class="sidebar" aria-label="Navigasi">
+      <!-- # Bagian Branding -->
+      <div class="brand">
+        <h1>SPK - CSR<br><span class="sub">Penerimaan Peserta Magang Mahasiswa</span></h1>
+      </div>
+
+      <!-- # Subjudul Sidebar -->
+      <div class="subtle">• Sistem Internal</div>
+
+      <!-- # Fitur Pencarian Mahasiswa -->
+      <div class="search" role="search">
+        <input id="globalSearch" type="search" placeholder="Cari mahasiswa…" aria-label="Cari mahasiswa" />
+        <div class="kbd">/</div>
+      </div>
+
+      <!-- # Menu Navigasi Utama -->
+      <nav class="nav" id="nav">
+        <button data-target="ranking" class="active" aria-current="page">Peringkat</button>
+        <button data-target="students">Data Mahasiswa</button>
+        <button data-target="criteria">Kriteria</button>
+        <button data-target="saw">Perhitungan SAW</button>
+        <button data-target="reports">Laporan</button>
+      </nav>
+
+      <!-- # Pesan dan Tip -->
+      <div class="tip">
+        Sistem ini merupakan sistem internal. Akses dan penggunaan hanya diperbolehkan bagi pihak yang berwenang.
+      </div>
+    </aside>
+
+    <!-- # Bagian Utama (Main Content) -->
+    <main class="main">
+
+      <!-- # Header Utama -->
+      <header class="header">
+        <div class="headline">
+            <img src="../assets/sentulcity2.png" alt="Logo SPK Magang" class="login-logo">
+          <div>
+            <h2>Admin HRD</h2>
+            <p>Membangun Perubahan Masa Depan Lewat Aksi CSR — PT Sentul City</p>
+          </div>
+        </div>
+
+        <!-- # Tombol Aksi di Header -->
+        <div class="actions no-print">
+          <button class="btn" id="btnSeed" style="display: none;"></button>
+          <button class="btn primary" id="btnRecalc" style="display: none;"></button>
+          <button class="btn success" id="btnExportCSV">Export CSV</button>
+          <button class="btn" id="btnPrint">Cetak</button>
+
+          <button class="btn danger" id="btnLogout">Logout</button>
+        </div>
+      </header>
+
+      <!-- # Section: Ranking -->
+      <section id="section-ranking" class="cards">
+        <div class="card">
+          <h3>Peringkat Mahasiswa (Hasil SAW)</h3>
+          <p class="muted">Urutan berdasarkan skor akhir (semakin tinggi semakin baik)</p>
+          <div class="table-wrap" id="rankingTableWrap"></div>
+        </div>
+
+        <div class="card half">
+          <h3>Ringkasan Bobot Kriteria</h3>
+          <div id="criteriaSummary"></div>
+        </div>
+
+        <div class="card half">
+          <h3>Grafik</h3>
+          <canvas id="criteriaPieChart" width="400" height="400"></canvas>
+        </div>
+      </section>
+
+      <!-- # Section: Students CRUD -->
+      <section id="section-students" class="cards hidden">
+        <div class="card">
+          <h3>Data Mahasiswa</h3>
+
+          <!-- # Filter Pencarian Mahasiswa -->
+          <div class="form-grid cols-3 no-print">
+            <div>
+              <label for="filterName">Filter Nama</label>
+              <input id="filterName" placeholder="Masukkan nama..." />
+            </div>
+            <div>
+              <label for="filterNIM">Filter NIM</label>
+              <input id="filterNIM" placeholder="Masukkan NIM..." />
+            </div>
+            <div style="align-self:end">
+              <button class="btn" id="btnClearFilter">Bersihkan Filter</button>
+            </div>
+          </div>
+
+          <!-- # Form Tambah / Edit Mahasiswa -->
+          <div class="no-print" style="margin-top:12px; margin-bottom:12px;">
+            <details>
+              <summary class="pill">+ Tambah / Edit Mahasiswa</summary>
+              <div style="margin-top:12px">
+                <form id="studentForm" autocomplete="off">
+                  <input type="hidden" id="studentId" />
+
+                  <!-- # Input Data Dasar Mahasiswa -->
+                  <div class="form-grid cols-3">
+                    <div>
+                      <label for="studentName">Nama</label>
+                      <input id="studentName" required />
+                    </div>
+                    <div>
+                      <label for="studentNIM">NIM</label>
+                      <input id="studentNIM" required />
+                    </div>
+                    <div>
+                      <label for="studentProdi">Prodi</label>
+                      <input id="studentProdi" placeholder="contoh: TI" />
+                    </div>
+                  </div>
+
+                  <!-- # Input Nilai Kriteria (dinamis sesuai daftar kriteria) -->
+                  <div style="margin-top:8px; margin-bottom:6px; color:#93c5fd">Nilai Kriteria</div>
+                  <div class="form-grid cols-3" id="studentCriteriaInputs">
+                    <!-- dynamic criteria inputs -->
+                  </div>
+
+                  <!-- # Tombol Aksi Form -->
+                  <div style="display:flex; gap:8px; margin-top:12px">
+                    <button type="submit" class="btn success" id="btnSaveStudent">Simpan</button>
+                    <button type="button" class="btn" id="btnCancelStudent">Batal</button>
+                  </div>
+
+                  <p class="hint" style="margin-top:8px">Isian nilai menyesuaikan rentang setiap kriteria (lihat halaman Kriteria).</p>
+                </form>
+              </div>
+            </details>
+          </div>
+
+          <!-- # Tabel Data Mahasiswa -->
+          <div class="table-wrap" id="studentsTableWrap"></div>
+        </div>
+      </section>
+
+      <!-- # Section: Criteria -->
+      <section id="section-criteria" class="cards hidden">
+        <div class="card two-third">
+          <h3>Manajemen Kriteria</h3>
+          <p class="muted">Atur nama, bobot (total harus 100%), tipe (benefit/cost), dan rentang nilai (min/max).</p>
+
+          <!-- # Form Tambah/Edit Kriteria -->
+          <div class="no-print" style="margin:10px 0">
+            <details>
+              <summary class="pill">+ Tambah / Edit Kriteria</summary>
+              <div style="margin-top:12px">
+                <form id="criteriaForm" autocomplete="off">
+                  <input type="hidden" id="criteriaKey" />
+
+                  <!-- # Input Data Kriteria -->
+                  <div class="form-grid cols-3">
+                    <div>
+                      <label for="criteriaName">Nama Kriteria</label>
+                      <input id="criteriaName" placeholder="contoh: IPK" required />
+                    </div>
+                    <div>
+                      <label for="criteriaWeight">Bobot (%)</label>
+                      <input id="criteriaWeight" type="number" min="0" max="100" step="0.5" required />
+                    </div>
+                    <div>
+                      <label for="criteriaType">Tipe</label>
+                      <select id="criteriaType">
+                        <option value="benefit">Benefit</option>
+                        <option value="cost">Cost</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <!-- # Rentang Nilai dan Pengaturan Desimal -->
+                  <div class="form-grid cols-3" style="margin-top:8px">
+                    <div>
+                      <label for="criteriaMin">Nilai Minimum</label>
+                      <input id="criteriaMin" type="number" step="0.01" />
+                    </div>
+                    <div>
+                      <label for="criteriaMax">Nilai Maksimum</label>
+                      <input id="criteriaMax" type="number" step="0.01" />
+                    </div>
+                    <div>
+                      <label for="criteriaDecimals">Desimal</label>
+                      <input id="criteriaDecimals" type="number" min="0" max="4" step="1" value="2" />
+                    </div>
+                  </div>
+
+                  <!-- # Tombol Aksi Kriteria -->
+                  <div style="display:flex; gap:8px; margin-top:12px">
+                    <button type="submit" class="btn success" id="btnSaveCriteria">Simpan</button>
+                    <button type="button" class="btn" id="btnCancelCriteria">Batal</button>
+                  </div>
+
+                  <p class="hint" style="margin-top:8px">Gunakan desimal untuk mengatur pembulatan tampilan.</p>
+                </form>
+              </div>
+            </details>
+          </div>
+
+          <!-- # Tabel Kriteria -->
+          <div class="table-wrap" id="criteriaTableWrap"></div>
+
+          <!-- # Tombol Validasi dan Normalisasi Bobot -->
+          <div style="display:flex; gap:8px; margin-top:10px" class="no-print">
+            <button class="btn primary" id="btnValidateWeights">Validasi Bobot</button>
+            <button class="btn" id="btnNormalizeWeights">Normalisasi ke 100%</button>
+          </div>
+        </div>
+
+        <!-- # Ringkasan Kriteria -->
+        <div class="card third">
+          <h3>Ringkasan</h3>
+          <div id="criteriaSideSummary"></div>
+        </div>
+      </section>
+
+      <!-- # Section: SAW Calculation + Simulation -->
+      <section id="section-saw" class="cards hidden">
+        <div class="card">
+          <h3>Perhitungan SAW (Real)</h3>
+          <p class="muted">Tabel normalisasi dan kontribusi bobot dari data dan bobot saat ini.</p>
+          <div id="sawRealWrap"></div>
+        </div>
+
+        <!-- # Simulasi Bobot SAW -->
+        <div class="card">
+          <h3>Simulasi Bobot</h3>
+          <p class="muted">Ubah bobot sementara (otomatis dinormalisasi ke total 100%). Tekan “Terapkan” untuk menyimpan menjadi bobot resmi.</p>
+          <div id="sawSimWrap"></div>
+
+          <!-- # Tombol Aksi Simulasi -->
+          <div style="display:flex; gap:8px; margin-top:10px" class="no-print">
+            <button class="btn primary" id="btnApplySimulation">Terapkan</button>
+            <button class="btn" id="btnResetSimulation">Reset Simulasi</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- # Section: Reports -->
+      <section id="section-reports" class="cards hidden">
+        <div class="card">
+          <h3>Laporan Peringkat</h3>
+
+          <!-- # Filter Laporan -->
+          <div class="form-grid cols-3 no-print" style="margin-bottom:10px">
+            <div>
+              <label for="reportMinScore">Skor Minimum</label>
+              <input id="reportMinScore" type="number" step="0.001" placeholder="misal 0.5" />
+            </div>
+            <div>
+              <label for="reportTopN">Top N</label>
+              <input id="reportTopN" type="number" min="0" step="1" placeholder="0 = semua" />
+            </div>
+            <div style="align-self:end">
+              <button class="btn" id="btnApplyReportFilter">Terapkan Filter</button>
+            </div>
+          </div>
+
+          <!-- # Tabel Laporan -->
+          <div class="table-wrap" id="reportTableWrap"></div>
+
+          <!-- # Tombol Ekspor dan Cetak Laporan -->
+          <div class="no-print" style="display:flex; gap:8px; margin-top:10px">
+            <button class="btn success" id="btnExportReportCSV">Export CSV Laporan</button>
+            <button class="btn" id="btnPrintReport">Cetak Laporan</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- # Menyertakan file JavaScript -->
+   <script>
+    if(!localStorage.getItem('auth_token')) window.location.href = 'login.html';
+if(localStorage.getItem('auth_role') !== 'admin') window.location.href = 'unauthorized.html';
+
+function getCriteriaData() {
+  const criteria = JSON.parse(localStorage.getItem('criteria')) || [
+    {name: "IPK", weight: 20},
+    {name: "Komitmen", weight: 18},
+    {name: "Pengalaman Organisasi", weight: 16},
+    {name: "Pengetahuan", weight: 15},
+    {name: "Soft Skill", weight: 13},
+    {name: "Jarak Domisili", weight: 10},
+    {name: "Durasi Magang", weight: 8}
+  ];
+  const labels = criteria.map(c => c.name);
+  const data = criteria.map(c => c.weight);
+  return { labels, data };
+}
+
+function renderCriteriaPie() {
+  const ctx = document.getElementById('criteriaPieChart').getContext('2d');
+  const { labels, data } = getCriteriaData();
+
+  if (window.criteriaPie) window.criteriaPie.destroy();
+
+  window.criteriaPie = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Bobot Kriteria (%)',
+        data: data,
+        backgroundColor: [
+          '#3b82f6', '#f97316', '#10b981', '#facc15', '#8b5cf6', '#ef4444', '#14b8a6'
+        ],
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {
+          position: 'bottom'
+        },
+        tooltip: {
+          callbacks: {
+            label: function(context) {
+              return `${context.label}: ${context.parsed}%`;
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
+renderCriteriaPie();
+
+   </script>
+  <script src="js/script.js"></script>
+</body>
+</html>
